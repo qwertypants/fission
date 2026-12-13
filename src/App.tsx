@@ -1,3 +1,5 @@
+import { GlobalSearch } from './components/GlobalSearch';
+import type { SearchResult } from './lib/search';
 import { GuitarChordCard, describeGuitarShape } from './components/GuitarChordCard';
 import { guitarShape } from './lib/music-theory/guitar';
 import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
@@ -108,6 +110,25 @@ function App() {
     update({ instrument });
   };
 
+  const openSearchResult = (result: SearchResult) => {
+    stop();
+    setStep(-1);
+    if (result.kind === 'progression') {
+      const preset = progressions.find(item => item.id === result.presetId);
+      if (!preset) return;
+      update({ key: result.key, scale: result.scale });
+      setProgression({ kind: 'preset', preset });
+      setView('fission');
+    } else {
+      update({ key: result.key, scale: result.scale, ...(result.kind === 'chord' ? { chordType: result.chordType } : {}) });
+      setView('explore');
+      if (result.kind === 'chord') {
+        setSelectedDegree(result.degree);
+        setExploreTab(result.chordType === 'triad' ? 'triads' : 'sevenths');
+      } else setExploreTab('scale');
+    }
+  };
+
   const guitarist = prefs.instrument === 'guitar';
   const chordTiles = (items: Chord[], type: ChordType) => <div className="focus-chord-grid">
     {items.map(chord => {
@@ -133,6 +154,7 @@ function App() {
       <div className="header-main">
         <div className="brand-block"><a className="wordmark" href={import.meta.env.BASE_URL} aria-label="its fission home">its <em>fission.</em></a><p>Learn the rules. Discover the feeling.</p></div>
         <div className="header-actions">
+          <GlobalSearch root={prefs.key} scale={prefs.scale} onSelect={openSearchResult}/>
           <div className="strum-controls" role="group" aria-label="Strum speed">
             {strumModes.map(({ mode, label, spacing }) => (
               <button key={mode} type="button" className="icon-button" title={label} aria-label={label}
