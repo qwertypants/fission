@@ -1,3 +1,5 @@
+import { GuitarChordCard, describeGuitarShape } from './components/GuitarChordCard';
+import { guitarShape } from './lib/music-theory/guitar';
 import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
 import { InstrumentDiagram } from './components/InstrumentDiagram';
 import { Inversions } from './components/Inversions';
@@ -106,7 +108,24 @@ function App() {
     update({ instrument });
   };
 
-  const chordTiles = (items: Chord[], type: ChordType) => <div className="focus-chord-grid">{items.map(chord => <button key={chord.degree} className={`focus-chord ${selectedDegree === chord.degree && prefs.chordType === type ? 'selected' : ''}`} aria-pressed={selectedDegree === chord.degree && prefs.chordType === type} aria-label={`${type === 'triad' ? 'Triad' : 'Seventh chord'} ${chord.roman}, ${pretty(chord.symbol)}, ${qualityLabel(chord.quality)}. Notes ${chord.notes.map(pretty).join(', ')}. Select and play`} onClick={() => selectChord(chord, type)}><div className="focus-chord-top"><strong>{pretty(chord.symbol)}</strong><span>{chord.roman}</span></div><InstrumentDiagram instrument={prefs.instrument} notes={chord.notes} root={chord.root}/></button>)}</div>;
+  const guitarist = prefs.instrument === 'guitar';
+  const chordTiles = (items: Chord[], type: ChordType) => <div className="focus-chord-grid">
+    {items.map(chord => {
+      const shape = guitarist ? guitarShape(chord) : undefined;
+      const selected = selectedDegree === chord.degree && prefs.chordType === type;
+      return <button key={chord.degree}
+        className={`focus-chord${selected ? ' selected' : ''}${guitarist ? ' guitar-chord-card' : ''}`}
+        aria-pressed={selected}
+        aria-label={`${type === 'triad' ? 'Triad' : 'Seventh chord'} ${chord.roman}, ${pretty(chord.symbol)}, ${qualityLabel(chord.quality)}. Notes ${chord.notes.map(pretty).join(', ')}. Select and play`}
+        aria-description={guitarist ? describeGuitarShape(shape) : undefined}
+        onClick={() => selectChord(chord, type)}>
+        {guitarist ? <GuitarChordCard symbol={chord.symbol} detail={chord.roman} shape={shape} /> : <>
+          <span className="focus-chord-top"><strong>{pretty(chord.symbol)}</strong><span>{chord.roman}</span></span>
+          <InstrumentDiagram instrument={prefs.instrument} notes={chord.notes} root={chord.root} />
+        </>}
+      </button>;
+    })}
+  </div>;
 
 
   return <div className="app-shell">
@@ -140,7 +159,7 @@ function App() {
       <div className="key-picker"><label className="sr-only" htmlFor="key-scale">Key and scale</label><select id="key-scale" aria-label="Key and scale" value={`${prefs.key}:${prefs.scale}`} onChange={event => changeKeyAndScale(event.target.value)}>{(['major', 'minor'] as const).map(id => <optgroup key={id} label={id === 'major' ? 'Major scales' : 'Natural minor scales'}>{ROOTS.map(root => <option key={`${root}:${id}`} value={`${root}:${id}`}>{pretty(root)} {id === 'major' ? 'major' : 'natural minor'}</option>)}</optgroup>)}</select><ChevronDown size={18} aria-hidden="true"/></div>
       {view === 'explore' ? <>
         <section className="harmony-section" aria-label="Chords in the selected scale">
-          <div className="harmony-heading"><h2 className="section-label">01 / Harmony in {pretty(prefs.key)} {prefs.scale === 'major' ? 'major' : 'natural minor'}</h2>{(exploreTab === 'triads' || exploreTab === 'sevenths') && <p><i className="shape-root"/> Root <i className="shape-tone"/> Tone</p>}</div>
+          <div className="harmony-heading"><h2 className="section-label">01 / Harmony in {pretty(prefs.key)} {prefs.scale === 'major' ? 'major' : 'natural minor'}</h2>{!guitarist && (exploreTab === 'triads' || exploreTab === 'sevenths') && <p><i className="shape-root"/> Root <i className="shape-tone"/> Tone</p>}</div>
           <div className="explore-tabs" role="tablist" aria-label="Explore views">{exploreTabs.map((tab, index) => <button key={tab.id} id={`explore-tab-${tab.id}`} role="tab" aria-selected={exploreTab === tab.id} aria-controls={`explore-panel-${tab.id}`} tabIndex={exploreTab === tab.id ? 0 : -1} onClick={() => chooseExploreTab(tab.id)} onKeyDown={event => onExploreTabKeyDown(event, index)}>{tab.label}</button>)}</div>
           <div id="explore-panel-triads" role="tabpanel" aria-labelledby="explore-tab-triads" hidden={exploreTab !== 'triads'}>{exploreTab === 'triads' && chordTiles(triads, 'triad')}</div>
           <div id="explore-panel-sevenths" role="tabpanel" aria-labelledby="explore-tab-sevenths" hidden={exploreTab !== 'sevenths'}>{exploreTab === 'sevenths' && chordTiles(sevenths, 'seventh')}</div>
@@ -175,22 +194,26 @@ function App() {
           <h2 className="fission-title">{preset?.name ?? 'Chord progression'}</h2>
           <div className={`sequence${preset ? ' preset-sequence' : ''}`} role="group" aria-label="Progression chords">
             {progressionChords.map((chord, index) => {
+              const shape = guitarist ? guitarShape(chord) : undefined;
               const notes = chord.bass ? [chord.bass, ...chord.notes] : chord.notes;
               const bassLabel = chord.bass ? `. Bass ${pretty(chord.bass)}` : '';
               const keyLabel = preset && !chord.diatonic ? ', outside the key' : '';
               return <button
                 key={index}
                 type="button"
-                className="sequence-chord"
+                className={`sequence-chord${guitarist ? ' guitar-chord-card' : ''}`}
                 aria-current={step === index ? 'step' : undefined}
                 aria-label={`Play ${pretty(chord.symbol)}, ${chord.roman}${keyLabel}. Notes ${chord.notes.map(pretty).join(', ')}${bassLabel}`}
+                aria-description={guitarist ? describeGuitarShape(shape) : undefined}
                 onClick={() => { setStep(-1); void playChord(chord, prefs.strum); }}
               >
+                {guitarist ? <GuitarChordCard symbol={chord.symbol} detail={chord.roman} shape={shape} /> : <>
                 <span className="sequence-chord-heading">
                   <strong>{pretty(chord.symbol)}</strong>
                   <small>{chord.roman}</small>
                 </span>
                 <InstrumentDiagram instrument={prefs.instrument} notes={notes} root={chord.root} bass={chord.bass}/>
+                </>}
               </button>;
             })}
           </div>

@@ -1,3 +1,4 @@
+import { guitarShape } from '../music-theory/guitar';
 import { midiFor, type Chord } from '../music-theory';
 import type * as ToneType from 'tone';
 export type StrumMode = 'slow' | 'current' | 'together';
@@ -47,7 +48,7 @@ function voiced(chord: Chord, previous?: number[]): number[] {
 function withBass(chord: Chord, notes: number[]) { if (!chord.bass) return notes; let bass = midiFor(chord.bass, 3); while (bass >= Math.min(...notes)) bass -= 12; return [bass, ...notes]; }
 function score(next: number[], previous: number[]) { return next.reduce((sum, n) => sum + Math.min(...previous.map(p => Math.abs(n-p))), 0); }
 export function playChord(chord: Chord, strum: StrumMode = 'together') {
-  return playVoicing(voiced(chord), strum);
+  return playVoicing((instrument === 'guitar' ? guitarShape(chord)?.midi : undefined) ?? voiced(chord), strum);
 }
 export async function playVoicing(notes: number[], strum: StrumMode = 'together') {
   stop(); const run = generation; await ready(); if (run !== generation) return;
@@ -64,7 +65,8 @@ export async function playProgression(chords: Chord[], tempo: number, strum: Str
   const beat = 60000 / tempo;
   let previous: number[] | undefined;
   chords.forEach((chord, i) => {
-    const notes = voiced(chord, previous); previous = notes;
+    const notes = (instrument === 'guitar' ? guitarShape(chord)?.midi : undefined) ?? voiced(chord, previous);
+    previous = notes;
     timers.push(window.setTimeout(() => {
       onStep(i);
       if (strum === 'together') synth?.triggerAttackRelease(notes.map(hz), beat / 1000 * 1.65);

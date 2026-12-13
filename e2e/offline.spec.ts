@@ -26,7 +26,7 @@ test('a first visit prepares shared progressions and their audio for offline use
   await expect.poll(() => offlinePage.locator('html').evaluate(element => Number(element.dataset.sampleStarts ?? 0))).toBeGreaterThan(0);
   await offlinePage.getByRole('button', { name: 'Stop progression' }).click();
   await offlinePage.getByRole('group', { name: 'Instrument' }).getByRole('button', { name: 'Guitar' }).click();
-  await expect(offlinePage.locator('.sequence-chord .mini-fretboard')).toHaveCount(7);
+  await expect(offlinePage.locator('.sequence-chord .guitar-shape')).toHaveCount(7);
   const starts = await offlinePage.locator('html').evaluate(element => Number(element.dataset.sampleStarts ?? 0));
   await offlinePage.getByRole('button', { name: 'Play progression' }).click();
   await expect.poll(() => offlinePage.locator('html').evaluate(element => Number(element.dataset.sampleStarts ?? 0))).toBeGreaterThan(starts);

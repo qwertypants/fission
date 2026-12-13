@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { guitarShape } from '../lib/music-theory/guitar';
+import type { Chord } from '../lib/music-theory';
 import { chordFromSpec, chordInversions, chroma, diatonicChords, getScale, isBlack, midiFor, pianoKeys, pretty, roman, ROOTS, whiteIndex } from '../lib/music-theory';
 import { progressions } from '../data/progressions';
 import { readUrl } from '../lib/storage';
@@ -135,4 +137,52 @@ describe('keyboard and URL state', () => {
     expect(readUrl('?key=Db&scale=minor&progression=falling')).toEqual({key:'Db',scale:'minor',progression:'falling'});
     expect(readUrl('?key=H&scale=other')).toEqual({key:undefined,scale:undefined,progression:undefined});
   });
+});
+
+it('finds standard-tuning shapes for the supported chords, inversions, and preset bass notes', () => {
+  const tuning = [40, 45, 50, 55, 59, 64];
+  function check(chord: Chord, bass = chord.bass) {
+    const shape = guitarShape(chord, bass);
+    expect(shape, `${chord.symbol} with bass ${bass ?? 'any'}`).toBeDefined();
+    if (!shape) return;
+    expect(shape.strings).toHaveLength(6);
+    expect(shape.midi).toEqual(shape.strings.flatMap((note, index) => {
+      if (!note) return [];
+      expect(note.fret).toBeGreaterThanOrEqual(0);
+      expect(note.fret).toBeLessThanOrEqual(15);
+      expect(note.midi).toBe(tuning[index] + note.fret);
+      expect(note.midi % 12).toBe(chroma(note.note));
+      return [note.midi];
+    }));
+    const pitches = new Set([...chord.notes, ...(bass ? [bass] : [])].map(chroma));
+    expect(new Set(shape.midi.map(midi => midi % 12))).toEqual(pitches);
+    if (bass) expect(Math.min(...shape.midi) % 12).toBe(chroma(bass));
+    const fretted = shape.strings.flatMap(note => note && note.fret > 0 ? [note.fret] : []);
+    if (fretted.length) {
+      expect(Math.min(...fretted)).toBe(shape.firstFret);
+      expect(Math.max(...fretted) - shape.firstFret).toBeLessThan(4);
+    }
+  }
+
+  for (const key of ROOTS) {
+    const major = getScale(key, 'major');
+    for (const scale of [major, getScale(key, 'minor')]) {
+      for (const type of ['triad', 'seventh'] as const) {
+        for (const chord of diatonicChords(scale, type)) {
+          check(chord);
+          for (const { notes } of chordInversions(chord)) check(chord, notes[0]);
+        }
+      }
+    }
+    for (const preset of progressions) {
+      for (const spec of preset.chords) check(chordFromSpec(major, spec));
+    }
+  }
+});
+
+it('selects guitar shapes deterministically and reports when the notes cannot fit six strings', () => {
+  const [chord] = diatonicChords(getScale('G', 'major'), 'triad');
+  expect(guitarShape(chord)).toEqual(guitarShape({ ...chord }));
+  expect(guitarShape(chord)?.strings.map(note => note?.fret)).toEqual([3, 2, 0, 0, 0, 3]);
+  expect(guitarShape({ ...chord, notes: ['C', 'D', 'E', 'F', 'G', 'A', 'B'] })).toBeUndefined();
 });

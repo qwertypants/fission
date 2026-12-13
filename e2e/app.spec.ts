@@ -291,8 +291,8 @@ test('instrument buttons switch diagrams and samples, persist, and stop playback
   await expect(guitar).toHaveAttribute('aria-pressed', 'false');
   await guitar.click();
   await expect(guitar).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('tabpanel', { name: 'Triads' }).locator('.mini-fretboard')).toHaveCount(7);
-  await expect(page.getByRole('tabpanel', { name: 'Triads' }).locator('.mini-fretboard').first().locator('.fret-position.root .fret-note').first()).toHaveText('F♯');
+  await expect(page.getByRole('tabpanel', { name: 'Triads' }).locator('.guitar-shape')).toHaveCount(7);
+  await expect(page.getByRole('tabpanel', { name: 'Triads' }).locator('.guitar-shape').first().locator('.guitar-marker.root').first()).toHaveText('R');
   await page.getByRole('tab', { name: 'Scale' }).click();
   const fretboard = page.getByRole('group', { name: 'Scale fretboard' });
   await expect(fretboard.getByRole('button', { name: /Play F♯/ }).first()).toBeVisible();
@@ -403,14 +403,21 @@ test('instrument selection and guitar fretboard markings meet targeted contrast'
     }
     await instruments.getByRole('button', { name: 'Guitar' }).click();
     const colors = await page.evaluate(() => {
-      const fretboard = document.querySelector('.mini-fretboard')!;
-      const tone = fretboard.querySelector('.fret-position.tone:not(.root) .fret-note')!;
-      const root = fretboard.querySelector('.fret-position.root .fret-note')!;
-      return { board: getComputedStyle(fretboard).backgroundColor, tone: getComputedStyle(tone).backgroundColor,
-        root: getComputedStyle(root).backgroundColor, rootOutline: getComputedStyle(root).outlineColor };
+      const card = document.querySelector('.guitar-chord-card')!;
+      const markers = [...card.querySelectorAll('.guitar-marker:not(.muted)')].map(marker => {
+        const style = getComputedStyle(marker);
+        return { fill: style.backgroundColor, text: style.color };
+      });
+      return { board: getComputedStyle(card).backgroundColor, markers,
+        grid: getComputedStyle(card.querySelector('.guitar-string-line')!).borderLeftColor,
+        note: getComputedStyle(card.querySelector('.guitar-string-note')!).color };
     });
-    expect(contrastRatio(colors.tone, colors.board)).toBeGreaterThanOrEqual(3);
-    expect(contrastRatio(theme === 'light' ? colors.rootOutline : colors.root, colors.board)).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(colors.grid, colors.board)).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(colors.note, colors.board)).toBeGreaterThanOrEqual(4.5);
+    for (const { fill, text } of colors.markers) {
+      expect(contrastRatio(fill, colors.board)).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(text, fill)).toBeGreaterThanOrEqual(4.5);
+    }
   }
 });
 

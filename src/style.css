@@ -499,3 +499,143 @@
   margin: 6px 0;
   line-height: 1.5;
 }
+
+:is(.focus-chord, .sequence-chord).guitar-chord-card {
+  --guitar-line: #8da4c0;
+  --guitar-muted: #b6c7de;
+  --guitar-divider: #465a72;
+  --guitar-ink: #152438;
+  --guitar-root: #ff9aab;
+  --guitar-third: #88d7a8;
+  --guitar-fifth: #a7c7ff;
+  --guitar-extension: #e8cb8d;
+  display: grid;
+  grid-template-rows: minmax(35px, 1fr) auto auto;
+  align-items: stretch;
+  justify-content: stretch;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid #52657e;
+  border-radius: 13px;
+  background: #1a2537;
+  color: #edf4ff;
+  text-align: left;
+}
+[data-theme=light] :is(.focus-chord, .sequence-chord).guitar-chord-card {
+  --guitar-line: #5a6d87;
+  --guitar-muted: #3d516d;
+  --guitar-divider: #9aaac0;
+  --guitar-ink: #fff;
+  --guitar-root: #9c314c;
+  --guitar-third: #236448;
+  --guitar-fifth: #345f9f;
+  --guitar-extension: #72531a;
+  background: #edf3fb;
+  color: #17283e;
+}
+:is(.focus-chord, .sequence-chord).guitar-chord-card:is(:hover, .selected, [aria-current=step]) {
+  border-color: var(--guitar-line);
+}
+:is(.focus-chord, .sequence-chord).guitar-chord-card:is(.selected, [aria-current=step]) {
+  box-shadow: inset 0 0 0 1px var(--guitar-line);
+}
+.guitar-chord-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 6px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.guitar-chord-heading strong { font-size: clamp(17px, 3vw, 24px); letter-spacing: -.035em; }
+.guitar-chord-heading small { color: var(--guitar-muted); font-size: 11px; }
+.guitar-shape {
+  --open-row: 22px;
+  --fret-row: 21px;
+  --label-row: 21px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  width: min(100%, 170px);
+  justify-self: center;
+  padding-inline-start: 12px;
+}
+.guitar-string {
+  position: relative;
+  display: grid;
+  grid-template: var(--open-row) repeat(4, var(--fret-row)) 0 var(--label-row) / minmax(0, 1fr);
+  justify-items: center;
+  align-items: center;
+}
+.guitar-string-line {
+  position: absolute;
+  inset-block: var(--open-row) var(--label-row);
+  left: 50%;
+  border-left: 1px solid var(--guitar-line);
+}
+.guitar-fret-line {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: start;
+  width: 100%;
+  border-top: 1px solid var(--guitar-line);
+}
+.guitar-string:nth-child(2) .guitar-fret-line { width: 50%; justify-self: end; }
+.guitar-string:last-of-type .guitar-fret-line { width: 50%; justify-self: start; }
+.guitar-first-fret {
+  position: absolute;
+  inset-block-start: calc(var(--open-row) + 3px);
+  inset-inline-start: 0;
+  font-size: 10px;
+  color: var(--guitar-muted);
+}
+.guitar-marker {
+  z-index: 1;
+  grid-column: 1;
+  display: grid;
+  place-items: center;
+  width: min(100%, 19px);
+  min-height: 16px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--tone);
+  color: var(--guitar-ink);
+  font-size: 10px;
+  font-weight: 750;
+  line-height: 1;
+}
+.guitar-marker.root { --tone: var(--guitar-root); }
+.guitar-marker.third { --tone: var(--guitar-third); }
+.guitar-marker.fifth { --tone: var(--guitar-fifth); }
+.guitar-marker.extension { --tone: var(--guitar-extension); }
+.guitar-marker.open {
+  box-shadow: inset 0 0 0 1px var(--tone), inset 0 0 0 2px var(--guitar-ink);
+}
+.guitar-marker.bass { text-decoration: underline; text-underline-offset: 1px; }
+.guitar-marker.muted { background: none; color: var(--guitar-muted); font-size: 14px; }
+.guitar-string-note {
+  grid-column: 1;
+  grid-row: 7;
+  align-self: end;
+  color: var(--guitar-muted);
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.guitar-shape-message {
+  display: grid;
+  place-items: center;
+  min-height: 127px;
+  color: var(--guitar-muted);
+  font-size: 12px;
+  text-align: center;
+}
+.guitar-play {
+  display: grid;
+  place-items: center;
+  min-height: 30px;
+  padding-top: 5px;
+  border-top: 1px solid var(--guitar-divider);
+  color: var(--guitar-muted);
+}
