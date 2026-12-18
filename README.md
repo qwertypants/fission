@@ -2,7 +2,15 @@
 
 Learn the rules. Discover the feeling.
 
-A client-side harmony explorer for musicians. Explore major and natural minor scales through Triads and Sevenths tabs with piano diagrams that start on each chord’s root. Inversions lets you hear each chord with a different note in the bass. Scale shows notes and step patterns with a tonic-to-tonic keyboard. Fission generates playable four-chord progressions in the selected key and scale.
+An interactive music theory explorer for piano and guitar. Play triads and seventh chords in major and natural minor keys, hear inversions, and explore scale notes and step patterns. Fission generates playable, shareable four-chord progressions. Open Search or press Ctrl+K (⌘K on Mac) to find chords, scales, and progression presets across keys.
+
+[Open its fission.](https://qwertypants.github.io/frission/)
+
+## Screenshots
+
+![Desktop chord explorer showing D-flat major seventh chords on piano](docs/screenshots/chord-explorer.png)
+
+<img src="docs/screenshots/music-search.png" alt="Mobile music search showing results for Cmaj7" width="320">
 
 ## Run locally
 
