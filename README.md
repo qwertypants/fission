@@ -4,7 +4,7 @@ Learn the rules. Discover the feeling.
 
 An interactive music theory explorer for piano and guitar. Play triads and seventh chords in major and natural minor keys, hear inversions, and explore scale notes and step patterns. Fission generates playable, shareable four-chord progressions. Open Search or press Ctrl+K (⌘K on Mac) to find chords, scales, and progression presets across keys.
 
-[Open its fission.](https://qwertypants.github.io/frission/)
+[Open its fission.](https://qwertypants.github.io/fission/)
 
 ## Screenshots
 
@@ -40,11 +40,11 @@ Vitest covers all 12 major and natural minor scales, enharmonic spelling, diaton
 
 ## Deploy to GitHub Pages
 
-Pushes and merges to `main` deploy automatically through `.github/workflows/deploy-pages.yml`. The workflow installs dependencies, runs lint, unit tests, browser tests, and the production build, then publishes `dist` with GitHub Pages. The build uses the `/frission/` base path.
+Pushes and merges to `main` deploy automatically through `.github/workflows/deploy-pages.yml`. The workflow installs dependencies, runs lint, unit tests, browser tests, and the production build, then publishes `dist` with GitHub Pages. The build uses the `/fission/` base path.
 
-Enable **GitHub Actions** as the Pages publishing source in the repository settings. The site is available at `https://qwertypants.github.io/frission/` after the workflow succeeds. You can also start the workflow manually from the Actions tab.
+Enable **GitHub Actions** as the Pages publishing source in the repository settings. The site is available at `https://qwertypants.github.io/fission/` after the workflow succeeds. You can also start the workflow manually from the Actions tab.
 
-For a local check of the Pages build, run `GITHUB_PAGES=true npm run build` and `npm run preview`; the preview URL is under `/frission/`. The app uses localStorage for preferences and query parameters for shareable keys, scales, and progressions.
+For a local check of the Pages build, run `GITHUB_PAGES=true npm run build` and `npm run preview`; the preview URL is under `/fission/`. The app uses localStorage for preferences and query parameters for shareable keys, scales, and progressions.
 
 ## Code layout
 
