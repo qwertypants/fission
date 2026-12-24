@@ -465,3 +465,15 @@ test('Explore tabs and Fission have no automated WCAG A or AA findings in either
     await page.getByRole('button', { name: 'Explore' }).click();
   }
 });
+
+test('rolling the key transposes the same minor progression', async ({ page }) => {
+  await page.goto('/?key=Db&scale=minor&progression=gen-1471');
+  const picker = page.getByLabel('Key and scale');
+  const roll = page.getByRole('button', { name: 'Random key' });
+  for (let i = 0; i < 3; i++) {
+    const previous = await picker.inputValue();
+    await roll.press('Enter');
+    await expect(picker).not.toHaveValue(previous);
+    await expect(page).toHaveURL(/scale=minor&progression=gen-1471/);
+  }
+});

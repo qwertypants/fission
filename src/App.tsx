@@ -5,7 +5,7 @@ import { guitarShape } from './lib/music-theory/guitar';
 import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
 import { InstrumentDiagram } from './components/InstrumentDiagram';
 import { Inversions } from './components/Inversions';
-import { ChevronDown, Moon, Pause, Play, RefreshCw, Sun } from 'lucide-react';
+import { ChevronDown, Dices, Moon, Pause, Play, RefreshCw, Sun } from 'lucide-react';
 import { progressions, type ProgressionTemplate } from './data/progressions';
 import { dispose, onPlaybackChange, playChord, playNote, playProgression, selectInstrument, stop, type Instrument, type StrumMode } from './lib/audio/engine';
 import { chordFromSpec, diatonicChords, explainQuality, getScale, pretty, qualityLabel, ROOTS, type Chord, type ChordType, type Root, type ScaleId } from './lib/music-theory';
@@ -79,6 +79,10 @@ function App() {
     }
   };
 
+  const rollKey = () => {
+    const choices = ROOTS.filter(root => root !== prefs.key);
+    update({ key: choices[Math.floor(Math.random() * choices.length)] });
+  };
   const changeKeyAndScale = (value: string) => {
     const [key, scaleId] = value.split(':');
     update({ key: key as Root, scale: scaleId as ScaleId });
@@ -178,7 +182,13 @@ function App() {
       </nav>
     </header>
     <main className="workspace">
-      <div className="key-picker"><label className="sr-only" htmlFor="key-scale">Key and scale</label><select id="key-scale" aria-label="Key and scale" value={`${prefs.key}:${prefs.scale}`} onChange={event => changeKeyAndScale(event.target.value)}>{(['major', 'minor'] as const).map(id => <optgroup key={id} label={id === 'major' ? 'Major scales' : 'Natural minor scales'}>{ROOTS.map(root => <option key={`${root}:${id}`} value={`${root}:${id}`}>{pretty(root)} {id === 'major' ? 'major' : 'natural minor'}</option>)}</optgroup>)}</select><ChevronDown size={18} aria-hidden="true"/></div>
+      <div className="key-controls">
+        <div className="key-picker"><label className="sr-only" htmlFor="key-scale">Key and scale</label><select id="key-scale" aria-label="Key and scale" value={`${prefs.key}:${prefs.scale}`} onChange={event => changeKeyAndScale(event.target.value)}>{(['major', 'minor'] as const).map(id => <optgroup key={id} label={id === 'major' ? 'Major scales' : 'Natural minor scales'}>{ROOTS.map(root => <option key={`${root}:${id}`} value={`${root}:${id}`}>{pretty(root)} {id === 'major' ? 'major' : 'natural minor'}</option>)}</optgroup>)}</select><ChevronDown size={18} aria-hidden="true"/></div>
+        <button type="button" className="icon-button roll-key" title="Random key" aria-label="Random key" onClick={rollKey}>
+          <Dices size={21} aria-hidden="true"/>
+        </button>
+        <span className="sr-only" aria-live="polite">{pretty(prefs.key)} {prefs.scale === 'major' ? 'major' : 'natural minor'}</span>
+      </div>
       {view === 'explore' ? <>
         <section className="harmony-section" aria-label="Chords in the selected scale">
           <div className="harmony-heading"><h2 className="section-label">01 / Harmony in {pretty(prefs.key)} {prefs.scale === 'major' ? 'major' : 'natural minor'}</h2>{!guitarist && (exploreTab === 'triads' || exploreTab === 'sevenths') && <p><i className="shape-root"/> Root <i className="shape-tone"/> Tone</p>}</div>
